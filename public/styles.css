@@ -116,6 +116,10 @@ b { color: var(--ink); font-weight: 700; }
 .cover-text .lede { font-size: 40px; line-height: 1.3; color: var(--ink); max-width: 1000px; }
 .cover-text em { font-style: normal; color: var(--accent); font-weight: 600; }
 .byline { font-size: 26px; color: var(--body); }
+.team { list-style: none; margin: -8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 330px); gap: 12px 14px; }
+.team li { background: rgba(255,255,255,.92); border: 2px solid var(--line); border-left: 6px solid var(--accent); border-radius: 12px; padding: 10px 16px; display: flex; flex-direction: column; gap: 2px; }
+.team b { font-size: 24px; line-height: 1.25; white-space: nowrap; }
+.team span { font-family: var(--mono); font-size: 20px; color: var(--body); }
 .hero-state {
   position: absolute; right: 128px; top: 140px; font-family: var(--mono); font-size: 30px;
   background: var(--card); border: 3px solid var(--ink); border-radius: 999px; padding: 12px 28px;
