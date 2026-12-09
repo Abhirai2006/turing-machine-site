@@ -159,7 +159,7 @@ export class TM3D {
     this.renderer.domElement.style.width = w + 'px';
     this.renderer.domElement.style.height = h + 'px';
     this.camera.aspect = w / h;
-    if (this.mode === 'hero') this.camera.setViewOffset(w, h, -w * 0.25, -h * 0.13, w, h);
+    if (this.mode === 'hero') this.camera.setViewOffset(w, h, -w * 0.25, -h * 0.21, w, h);
     this.camera.updateProjectionMatrix();
   }
 
