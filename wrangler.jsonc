@@ -1,6 +1,6 @@
 {
   // Static site on Cloudflare Workers (same setup style as the portfolio)
-  "name": "turing-machine",
+  "name": "turing-machine-site",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public"
