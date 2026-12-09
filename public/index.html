@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turing Machine · Introduction and Model</title>
+<meta name="description" content="Automata Theory (21AI54), Module 4: background and the Turing machine model, presented by Abhishek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='36' width='56' height='20' rx='3' fill='%230F1A2E'/%3E%3Cpath d='M20 8h24L32 30z' fill='%23EA580C'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<div id="viewport">
+<main id="stage" aria-live="polite">
+
+<!-- 1 · Cover -->
+<section class="scene" data-title="Cover" id="s-cover">
+  <div class="tm3d" id="hero3d" aria-label="A 3D Turing machine: a tape of cells with a read-write head that reads, rewrites and moves along it"></div>
+  <div class="cover-text">
+    <p class="eyebrow a1">Automata Theory (21AI54) · Module 4</p>
+    <h1 class="a2">Turing Machine</h1>
+    <p class="lede a3">The simplest machine that can compute <em>anything a computer can</em>.</p>
+    <p class="byline a4">Introduction and the Turing machine model · Presented by Abhishek</p>
+  </div>
+  <aside class="notes">Good morning everyone. I’m Abhishek, and I’ll be starting our Module 4 topic, the Turing machine. My part is the background and the Turing machine model. After that, the next team will take you through the formal definition.</aside>
+</section>
+
+<!-- 2 · Journey -->
+<section class="scene" data-title="What we’ve studied" id="s-journey">
+  <p class="eyebrow a1">Background · Where we are</p>
+  <h2 class="a1">Every machine so far was limited by its memory</h2>
+  <div class="journey">
+    <article class="jcard a2">
+      <p class="tag">Modules 1–2</p>
+      <h3>Finite automaton</h3>
+      <div class="jvis fa-vis" aria-hidden="true">
+        <span class="st on">q0</span><span class="arr">→</span><span class="st">q1</span><span class="arr">→</span><span class="st">q2</span>
+      </div>
+      <p>Memory: <b>only its current state</b></p>
+      <p class="acc">Accepts regular languages</p>
+    </article>
+    <article class="jcard a3">
+      <p class="tag">Module 3</p>
+      <h3>Pushdown automaton</h3>
+      <div class="jvis pda-vis" aria-hidden="true">
+        <div class="mini-stack"><span>A</span><span>A</span><span>A</span></div>
+      </div>
+      <p>Memory: <b>one stack</b>, top only</p>
+      <p class="acc">Accepts context-free languages, like aⁿbⁿ</p>
+    </article>
+    <article class="jcard q a4">
+      <p class="tag">Module 4</p>
+      <h3>Next question</h3>
+      <div class="jvis q-vis" aria-hidden="true">?</div>
+      <p>Is there a language even a PDA <b>can’t</b> accept?</p>
+      <p class="acc">And what machine would we need?</p>
+    </article>
+  </div>
+  <aside class="notes">Before we jump into the Turing machine, let’s recall what we’ve studied. The finite automaton has only a fixed number of states, so it accepts regular languages. In Module 3 we added a stack and got the PDA, which accepts context-free languages like aⁿbⁿ. Every time we add memory, the machine gets more powerful. So: is there something even a PDA can’t do?</aside>
+</section>
+
+<!-- 3 · Limits (live PDA) -->
+<section class="scene" data-title="Where PDA gets stuck" id="s-limits">
+  <p class="eyebrow a1">Background · The limitation</p>
+  <h2 class="a1">Watch a PDA try <span class="mono hl">aⁿbⁿcⁿ</span></h2>
+  <div class="pda-demo a2">
+    <div class="pda-left">
+      <p class="lbl">Input, read once, left to right</p>
+      <div class="strip" id="pdaInput"></div>
+      <p class="pda-msg" id="pdaMsg">Press <b>Play</b> to run the PDA on <span class="mono">aabbcc</span></p>
+      <div class="btns">
+        <button class="btn primary" id="pdaPlay">Play</button>
+        <button class="btn" id="pdaReset">Reset</button>
+      </div>
+    </div>
+    <div class="pda-right">
+      <p class="lbl">Stack</p>
+      <div class="stack" id="pdaStack"><div class="stack-floor">bottom</div></div>
+    </div>
+    <div class="pda-need">
+      <h3>What we need</h3>
+      <ul class="checks">
+        <li>Memory it can <b>read and rewrite anywhere</b></li>
+        <li>A head that moves <b>left and right</b></li>
+        <li><b>No limit</b> on space</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">Take aⁿbⁿcⁿ, equal numbers of a’s, b’s and c’s. Watch: the PDA pushes the a’s, pops one for each b… and now the c’s arrive with an empty stack. Nothing is left to compare them with, and it can’t go back over the input. So we need memory we can rewrite anywhere, a head that moves both ways, and unlimited space. That’s the Turing machine.</aside>
+</section>
+
+<!-- 4 · Turing 1936 -->
+<section class="scene" data-title="Alan Turing, 1936" id="s-turing">
+  <p class="eyebrow a1">Background · History</p>
+  <h2 class="a1">1936: Alan Turing turns a person with pencil and paper into a machine</h2>
+  <div class="turing-row">
+    <ol class="timeline">
+      <li class="a2"><span class="yr">1928</span><div><h3>The question</h3><p>David Hilbert asks: can a mechanical method decide whether <b>any</b> mathematical statement is provable? (the Entscheidungsproblem)</p></div></li>
+      <li class="a3"><span class="yr">1936</span><div><h3>The model</h3><p>Turing’s paper “On Computable Numbers” defines that “mechanical method” as a machine.</p></div></li>
+      <li class="a4"><span class="yr">Result</span><div><h3>No general method exists</h3><p>Some problems can’t be solved by <b>any</b> algorithm. Alonzo Church reached the same answer the same year.</p></div></li>
+    </ol>
+    <div class="paper a3" aria-label="Animation: a person computing on squared paper, one symbol at a time">
+      <p class="lbl">Turing’s picture of a “computer”</p>
+      <div class="grid" id="paperGrid"></div>
+      <ul class="paper-rules">
+        <li>looks at <b>one square</b> at a time</li>
+        <li>has a <b>finite</b> “state of mind”</li>
+        <li><b>writes</b>, then moves to a <b>neighbouring</b> square</li>
+      </ul>
+    </div>
+  </div>
+  <aside class="notes">In 1928 David Hilbert asked whether a mechanical method could decide if any mathematical statement is provable. To answer, someone had to define “mechanical method”. In 1936 Turing pictured a person computing on paper: looking at one square, keeping a finite state of mind, writing, then moving to a neighbouring square. He turned that into a machine and proved that no such general method exists. Church reached the same result the same year.</aside>
+</section>
+
+<!-- 5 · Hierarchy -->
+<section class="scene" data-title="Chomsky hierarchy" id="s-hier">
+  <p class="eyebrow a1">Background · Chomsky hierarchy</p>
+  <h2 class="a1">The Turing machine sits at the top</h2>
+  <div class="hier-wrap">
+    <div class="nest" id="nest">
+      <div class="ring r0" data-ring="0"><span class="rt"><b>Type 0</b> Recursively enumerable · <i>Turing machine</i></span>
+        <div class="ring r1" data-ring="1"><span class="rt"><b>Type 1</b> Context-sensitive · <i>Linear bounded automaton</i></span>
+          <div class="ring r2" data-ring="2"><span class="rt"><b>Type 2</b> Context-free · <i>Pushdown automaton</i></span>
+            <div class="ring r3" data-ring="3"><span class="rt"><b>Type 3</b> Regular · <i>Finite automaton</i></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hier-side">
+      <p class="big-note">Each class <b>contains</b> every class inside it.</p>
+      <p>So a Turing machine can do everything an FA or a PDA can do, and more.</p>
+      <p class="ex"><span class="mono">aⁿbⁿ</span> lives in Type 2. <span class="mono">aⁿbⁿcⁿ</span> needs Type 1 or above.</p>
+    </div>
+  </div>
+  <aside class="notes">This is the Chomsky hierarchy. Regular languages and finite automata are inside. Around them, context-free languages and PDAs. Then context-sensitive languages, accepted by the linear bounded automaton, a restricted Turing machine we’ll see later. On the outside, Type 0, recursively enumerable languages, accepted by Turing machines. Each class contains the ones inside it.</aside>
+</section>
+
+<!-- 6 · Model (3D) -->
+<section class="scene" data-title="The model" id="s-model">
+  <p class="eyebrow a1">The Turing machine model</p>
+  <h2 class="a1">Three parts</h2>
+  <div class="model-wrap a2">
+    <div class="tm3d" id="model3d" aria-label="3D model: a tape of cells, a read-write head above one cell, connected to a control unit"></div>
+    <div class="lab3d" id="labTape"><b>Tape</b><span>input + memory</span></div>
+    <div class="lab3d" id="labHead"><b>Read-write head</b><span>reads, writes, moves</span></div>
+    <div class="lab3d" id="labCtrl"><b>Control unit</b><span>finite states, decides each move</span></div>
+  </div>
+  <aside class="notes">Here’s the model itself, running live. Think of it as a finite automaton connected to a read-write head that moves over a tape. Three parts: the tape stores input and works as memory; the read-write head reads one cell, writes, and moves; the control unit holds the state and decides each move. I’ll take each one.</aside>
+</section>
+
+<!-- 7 · Tape -->
+<section class="scene" data-title="Tape" id="s-tape">
+  <p class="eyebrow a1">Part 1 of 3</p>
+  <h2 class="a1">Tape</h2>
+  <div class="tape-demo a2">
+    <div class="inf-tape" id="tapeStrip"></div>
+    <label class="type-in">Try an input:
+      <input id="tapeInput" value="aba" maxlength="9" autocomplete="off" spellcheck="false" aria-label="Input string to place on the tape">
+    </label>
+  </div>
+  <div class="facts">
+    <div class="fact a3"><h3>Cells</h3><p>Divided into cells. Each cell holds <b>exactly one</b> symbol.</p></div>
+    <div class="fact a4"><h3>Input + blanks</h3><p>Input starts at the leftmost position. Every other cell holds the blank <span class="mono">B</span>.</p></div>
+    <div class="fact a5"><h3>Infinite</h3><p>Assumed infinite on <b>both sides</b>. It never runs out of space.</p></div>
+  </div>
+  <aside class="notes">The tape stores information. It’s divided into cells, each holding one symbol. The input is placed from the leftmost position, and every other cell holds a blank, B. It’s assumed infinite on both sides. And unlike a PDA, the machine can write on it, so the tape is input, memory and output in one.</aside>
+</section>
+
+<!-- 8 · Head -->
+<section class="scene" data-title="Read-write head" id="s-head">
+  <p class="eyebrow a1">Part 2 of 3</p>
+  <h2 class="a1">Read-write head</h2>
+  <div class="head-demo a2">
+    <div class="tape-row" id="headTape"></div>
+    <p class="head-status" id="headStatus">The head points at <b>one cell</b> at a time</p>
+    <div class="ops">
+      <button class="op" data-op="read"><span class="n">01</span><b>Read</b><span>scan the symbol under the head</span></button>
+      <button class="op" data-op="write"><span class="n">02</span><b>Write</b><span>replace it with a new symbol</span></button>
+      <button class="op" data-op="left"><span class="n">03</span><b>Move left</b><span>one cell · written L</span></button>
+      <button class="op" data-op="right"><span class="n">04</span><b>Move right</b><span>one cell · written R</span></button>
+    </div>
+  </div>
+  <aside class="notes">The read-write head points at exactly one cell. It can read that symbol, write a new one into the same cell, then move one cell left, L, or right, R. Four operations: read, write, move left, move right. Writing and moving both ways is exactly what the PDA was missing.</aside>
+</section>
+
+<!-- 9 · Control -->
+<section class="scene" data-title="Control unit" id="s-ctrl">
+  <p class="eyebrow a1">Part 3 of 3</p>
+  <h2 class="a1">Control unit</h2>
+  <div class="ctrl-demo a2">
+    <div class="ctrl-in">
+      <div class="pill" id="ctrlState"><span>current state</span><b>q0</b></div>
+      <span class="plus">+</span>
+      <div class="pill" id="ctrlSym"><span>scanned symbol</span><b>a</b></div>
+    </div>
+    <div class="lookup">
+      <p class="lbl">Transition table (the “action table”)</p>
+      <table class="ttable" id="ctrlTable">
+        <thead><tr><th>state</th><th>symbol</th><th>next state</th><th>write</th><th>move</th></tr></thead>
+        <tbody>
+          <tr><td>q0</td><td>a</td><td>q1</td><td>X</td><td>R</td></tr>
+          <tr><td>q0</td><td>b</td><td>q1</td><td>Y</td><td>R</td></tr>
+          <tr><td>q1</td><td>a</td><td>q0</td><td>X</td><td>R</td></tr>
+          <tr><td>q1</td><td>b</td><td>q0</td><td>Y</td><td>R</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="ctrl-out" id="ctrlOut"><span>decision</span><b>→ q1, write X, move R</b></div>
+  </div>
+  <div class="facts small3">
+    <div class="fact a3"><h3>Depends on two things</h3><p>Current state + scanned symbol. Nothing else.</p></div>
+    <div class="fact a4"><h3>Finite states</h3><p>One start state, some final states.</p></div>
+    <div class="fact a5"><h3>No rule?</h3><p>If no move is listed, the machine <b>halts</b>.</p></div>
+  </div>
+  <aside class="notes">The control unit decides every read and write. Each move depends on only two things: the current state and the scanned symbol. It looks these up in the action table, the transition table, and gets three answers: next state, symbol to write, direction. It has finitely many states, one start state and some final states. If there’s no rule for the pair, the machine halts.</aside>
+</section>
+
+<!-- 10 · Simulator -->
+<section class="scene" data-title="One move, then a full run" id="s-sim">
+  <p class="eyebrow a1">Putting it together</p>
+  <h2 class="a1">One move, then a whole computation</h2>
+  <div class="sim a2">
+    <div class="sim-top">
+      <div class="sim-state" id="simState">q0</div>
+      <div class="sim-rule" id="simRule">Ready. First rule: in <b>q0</b> reading <b>a</b> → go to <b>q1</b>, write <b>X</b>, move <b>R</b></div>
+    </div>
+    <div class="tape-row big" id="simTape"></div>
+    <div class="sim-controls">
+      <label class="type-in">Input (a, b):
+        <input id="simInput" value="abba" maxlength="8" autocomplete="off" spellcheck="false" aria-label="Input string for the simulator">
+      </label>
+      <button class="btn primary" id="simStep">Step</button>
+      <button class="btn" id="simRun">Run</button>
+      <button class="btn" id="simReset">Reset</button>
+      <p class="sim-steps" id="simSteps">moves: 0</p>
+    </div>
+    <p class="sim-note">This little machine flips between q0 and q1 on every symbol and marks it (a→X, b→Y). On the blank, q0 has a rule to the final state; q1 has none, so it halts there.</p>
+  </div>
+  <aside class="notes">Let’s put it together. Press Step: in q0 reading a, it goes to q1, writes X, moves right. That’s one move, written δ(q0, a) = (q1, X, R); the next team will define δ. Press Run and it keeps going: one move after another until there’s no rule. With an even-length input it ends in the final state; with odd length it halts in q1. A computation is just a sequence of moves.</aside>
+</section>
+
+<!-- 11 · Relevance -->
+<section class="scene" data-title="Why it matters" id="s-why">
+  <p class="eyebrow a1">Why it matters today</p>
+  <h2 class="a1">Every computer is a Turing machine at heart</h2>
+  <div class="mapping a2" id="mapping">
+    <div class="mcol">
+      <div class="mitem" data-m="0">Tape</div>
+      <div class="mitem" data-m="1">Read-write head</div>
+      <div class="mitem" data-m="2">Control unit</div>
+      <div class="mitem" data-m="3">Transition table</div>
+    </div>
+    <svg class="mlines" id="mlines" aria-hidden="true"></svg>
+    <div class="mcol right">
+      <div class="mitem" data-m="0">Memory and storage</div>
+      <div class="mitem" data-m="1">Reading and writing memory</div>
+      <div class="mitem" data-m="2">CPU</div>
+      <div class="mitem" data-m="3">The program</div>
+    </div>
+  </div>
+  <p class="why-foot a3">Anything a real computer can compute, a Turing machine can too, including the <b>AI and ML models</b> we study. If no Turing machine can solve a problem, no program can.</p>
+  <aside class="notes">Why study a machine from 1936? It’s the model of every computer. Tape is memory, the head is memory access, the control unit is the CPU, the transition table is the program. Anything a computer can compute, a Turing machine can too, given enough tape, and that includes the AI and ML models in our branch. That’s why computing’s top award, the ACM Turing Award, is named after him.</aside>
+</section>
+
+<!-- 12 · Summary -->
+<section class="scene" data-title="Summary" id="s-end">
+  <p class="eyebrow a1">Summary</p>
+  <h2 class="a1">What to remember</h2>
+  <div class="sum">
+    <div class="scard a2"><span class="n">Why</span><p>FA and PDA can’t accept languages like <span class="mono">aⁿbⁿcⁿ</span>. We need rewritable memory and two-way movement.</p></div>
+    <div class="scard a3"><span class="n">Who</span><p>Alan Turing, 1936, answering Hilbert’s decision problem.</p></div>
+    <div class="scard a4"><span class="n">Model</span><p>Infinite tape, read-write head, control unit. Each move: read → change state → write → move L or R.</p></div>
+  </div>
+  <div class="next a5">
+    <p class="eyebrow">Up next · the next team</p>
+    <p class="tuple mono">M = (Q, Σ, Γ, δ, q0, B, F)</p>
+    <p>The formal definition of a Turing machine</p>
+  </div>
+  <aside class="notes">To sum up: FA and PDA can’t handle aⁿbⁿcⁿ because they can’t rewrite memory or move back. Turing gave the answer in 1936. The model is an infinite tape, a read-write head and a control unit, and every move is read, change state, write, move. Now I’ll hand over to the next team for the formal definition as a 7-tuple. Thank you.</aside>
+</section>
+
+</main>
+</div>
+
+<nav id="hud" aria-label="Presentation controls">
+  <button id="prev" class="hud-btn" aria-label="Previous section">←</button>
+  <span id="count">1 / 12</span>
+  <button id="next" class="hud-btn" aria-label="Next section">→</button>
+  <button id="fs" class="hud-btn" aria-label="Full screen">⛶</button>
+  <button id="notesBtn" class="hud-btn" aria-label="Show speaker notes">N</button>
+</nav>
+<div id="progress"><span></span></div>
+<div id="notesPanel" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
